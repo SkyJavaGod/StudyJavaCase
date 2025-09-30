@@ -14,6 +14,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import static com.study.thread.MoreThreadRun.threadLocal;
+
 /**
  *
  * @author zwy01725436@alibabapictures.com
@@ -22,6 +24,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  * @desc
  */
 public class MoreThreadRun {
+
+    static ThreadLocal<Integer> threadLocal = new ThreadLocal<>();
 
 
 
@@ -36,17 +40,20 @@ public class MoreThreadRun {
             );
             int i = 0;
             List<Integer> res = new ArrayList<>();
+            List<FutureTask>  callThreads = new ArrayList<>();
+            threadLocal.set(0);
             while (i< 1000) {
                 MyCallThread thread = new MyCallThread(i);
+
                 FutureTask<Integer> featureTask = new FutureTask<>(thread);
+
+                callThreads.add(featureTask);
                 poolExecutor.submit(featureTask);
-                res.add(featureTask.get());
-                System.out.println(featureTask.get());
                 i++;
             }
             System.out.println(Thread.currentThread().getName());
             Thread.sleep(1000);
-
+            System.out.println(threadLocal.get());
         } catch (Exception e) {
             throw new RuntimeException(e);
         }finally {
@@ -71,6 +78,8 @@ class MyCallThread implements Callable<Integer> {
 
     @Override
     public Integer call() throws Exception {
+        System.out.println(threadLocal.get());
+        threadLocal.set(i);
         return i/3;
 
     }
